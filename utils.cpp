@@ -33,7 +33,7 @@ void Cell::unblock_up() {
 void Cell::unblock_left() {
     this->left = true;
 }
-void Cell::unblock_right(){
+void Cell::unblock_right() {
     this->right = true;
 }
 
@@ -44,7 +44,7 @@ bool Cell::if_up() {
 bool Cell::if_down() {
     return this->down;
 }
-bool Cell::if_left(){
+bool Cell::if_left() {
     return this->left;
 }
 bool Cell::if_right() {
@@ -64,14 +64,14 @@ void Grid::block_cells(int x, int y, int a, int b, bool horizontal) {
     int left_up_y = std::min(y, b);
     int right_down_x = x + a - left_up_x;
     int right_down_y = y + b - left_up_y;
-    if (right_down_x - left_up_x  > 1 || right_down_y - left_up_y > 1) {
+    if (right_down_x - left_up_x > 1 || right_down_y - left_up_y > 1) {
         throw Error(neighbor_fence_error);
     }
     if (right_down_x - left_up_x + right_down_y - left_up_y != 2) {
         throw (Error(diagonal_fence_error));
     }
     if (horizontal) {
-        if (!this->go_right(left_up_x, left_up_y) &&  !this->go_right(right_down_x, left_up_y)) {
+        if (!this->go_right(left_up_x, left_up_y) && !this->go_right(right_down_x, left_up_y)) {
             throw (Error(fence_error));
         }
         if (!this->go_down(left_up_x, left_up_y) && !this->go_down(left_up_x, right_down_y)) {
@@ -83,7 +83,7 @@ void Grid::block_cells(int x, int y, int a, int b, bool horizontal) {
         this->grid[right_down_x][right_down_y].block_up();
     }
     else {
-        if (!this->go_down(left_up_x, left_up_y) &&  !this->go_down(left_up_x, right_down_y)) {
+        if (!this->go_down(left_up_x, left_up_y) && !this->go_down(left_up_x, right_down_y)) {
             throw (Error(fence_error));
         }
         if (!this->go_right(left_up_x, left_up_y) && !this->go_right(left_up_x, right_down_y)) {
@@ -94,7 +94,7 @@ void Grid::block_cells(int x, int y, int a, int b, bool horizontal) {
         this->grid[right_down_x][left_up_y].block_right();
         this->grid[right_down_x][right_down_y].block_left();
     }
-} 
+}
 
 
 // delete a fence
@@ -128,10 +128,10 @@ bool Grid::go_up(int x, int y) {
 bool Grid::go_down(int x, int y) {
     return this->grid[x][y].if_down();
 }
-bool Grid::go_left(int x, int y){
+bool Grid::go_left(int x, int y) {
     return this->grid[x][y].if_left();
 }
-bool Grid::go_right(int x, int y){
+bool Grid::go_right(int x, int y) {
     return this->grid[x][y].if_right();
 }
 
@@ -154,7 +154,7 @@ void Player::move_pawn(int x, int y, Grid& grid) {
         throw (Error(diagonal_movement_error));
     }
     if (x == 0 || y == 0 || x == field_size + 1 || y == field_size + 1) {
-        throw (Error (out_of_the_field_error));
+        throw (Error(out_of_the_field_error));
     }
     if (x < this->x) {
         if (!grid.go_up(this->x, this->y)) throw (Error(go_to_the_fence_error));
@@ -188,18 +188,18 @@ void Player::delete_fence(int first_x, int first_y, int second_x, int second_y, 
 }
 
 // puts the fence on this coordinates
-void Player::put_the_fence(bool first_player, Player& another_player, int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid){
+void Player::put_the_fence(bool first_player, Player& another_player, int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid) {
     this->fences_num -= 1;
     grid.block_cells(first_x, first_y, second_x, second_y, horizontal);
     if (first_player) {
         std::pair<int, int> pos = this->get_position();
-        std::pair<int, std::pair<int, int>> ways  = bfs_pl_1(grid, pos.first, pos.second);
+        std::pair<int, std::pair<int, int>> ways = bfs_pl_1(grid, pos.first, pos.second);
         if (ways.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
         }
         pos = another_player.get_position();
-        ways  = bfs_pl_2(grid, pos.first, pos.second);
+        ways = bfs_pl_2(grid, pos.first, pos.second);
         if (ways.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
@@ -207,13 +207,13 @@ void Player::put_the_fence(bool first_player, Player& another_player, int first_
     }
     else {
         std::pair<int, int> pos = this->get_position();
-        std::pair<int, std::pair<int, int>> ways  = bfs_pl_2(grid, pos.first, pos.second);
+        std::pair<int, std::pair<int, int>> ways = bfs_pl_2(grid, pos.first, pos.second);
         if (ways.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
         }
         pos = another_player.get_position();
-        ways  = bfs_pl_1(grid, pos.first, pos.second);
+        ways = bfs_pl_1(grid, pos.first, pos.second);
         if (ways.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
