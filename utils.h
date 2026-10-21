@@ -31,8 +31,8 @@ struct Error {
 // a cell of the field, contains for freedoms (or no), where you can (or can't) go
 
 class Cell {
-    public:
-    Cell (){
+public:
+    Cell() {
         left = true;
         right = true;
         up = true;
@@ -55,7 +55,7 @@ class Cell {
     bool if_left();
     bool if_right();
 
-    private:
+private:
     bool left, right, up, down;
 };
 
@@ -63,8 +63,8 @@ class Cell {
 // the gaming field
 
 class Grid {
-    public:
-    Grid(){
+public:
+    Grid() {
         int grid_size = grid.size();
         for (int i = 0; i < grid_size; ++i) {
             for (int j = 0; j < grid_size; ++j) {
@@ -89,23 +89,23 @@ class Grid {
     }
     ~Grid() = default;
 
-    void block_cells(int x, int y, int a, int b, bool horizontal);
-    void unblock_cells(int x, int y, int a, int b, bool horizontal);
+    void block_cells(int first_x, int first_y, int second_x, int second_y, bool horizontal);
+    void unblock_cells(int first_x, int first_y, int second_x, int second_y, bool horizontal);
     bool go_up(int x, int y);
     bool go_down(int x, int y);
     bool go_left(int x, int y);
     bool go_right(int x, int y);
     Cell& get_cell(int x, int y);
 
-    private:
-    std::vector<std::vector<Cell>> grid {field_size + 2, std::vector<Cell>{field_size + 2}};
+private:
+    std::vector<std::vector<Cell>> grid{ field_size + 2, std::vector<Cell>{field_size + 2} };
 };
 
 
 // players class
 
 class Player {
-    public:
+public:
     Player(int x_, int y_) {
         x = x_;
         y = y_;
@@ -130,7 +130,7 @@ class Player {
     int get_fences_num();
     void put_the_fence(bool first_player, Player& another_player, int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid);
     void delete_fence(int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid);
-    private:
+private:
     int x, y, fences_num;
     inline static int players = 0;
 };
