@@ -1,9 +1,8 @@
 #include "utils.h"
-std::pair<int, std::pair<int, int>> bfs_pl_1(Grid& grid, int x, int y);
-std::pair<int, std::pair<int, int>> bfs_pl_2(Grid& grid, int x, int y);
+#include "algorithm.h"
+
 
 // Cell
-
 
 // block cells ways
 void Cell::block_down() {
@@ -38,106 +37,191 @@ void Cell::unblock_right() {
 }
 
 // asks if player can go
-bool Cell::if_up() {
+bool Cell::if_up() const {
     return this->up;
 }
-bool Cell::if_down() {
+bool Cell::if_down() const {
     return this->down;
 }
-bool Cell::if_left() {
+bool Cell::if_left() const {
     return this->left;
 }
-bool Cell::if_right() {
+bool Cell::if_right() const {
     return this->right;
 }
 
 
-
-
-
 // Grid
+
+// asks if player can go to this direction
+bool Grid::go_up(int x, int y) const{
+    return this->grid[x][y].if_up();
+}
+
+bool Grid::go_down(int x, int y) const{
+    return this->grid[x][y].if_down();
+}
+bool Grid::go_left(int x, int y) const{
+    return this->grid[x][y].if_left();
+}
+bool Grid::go_right(int x, int y) const{
+    return this->grid[x][y].if_right();
+}
+
+// sends the information about the cell
+const Cell& Grid::get_cell(int x, int y) const{
+    return this->grid[x][y];
+}
+
 
 // create a fence
 
+void Grid::put_vertical_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y){
+    this->grid[left_up_x][left_up_y].block_right();
+    this->grid[left_up_x][right_down_y].block_left();
+    this->grid[right_down_x][left_up_y].block_right();
+    this->grid[right_down_x][right_down_y].block_left();
+}
+
+void Grid::put_horizontal_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y){
+    this->grid[left_up_x][left_up_y].block_down();
+    this->grid[left_up_x][right_down_y].block_down();
+    this->grid[right_down_x][left_up_y].block_up();
+    this->grid[right_down_x][right_down_y].block_up();
+}
+
+bool Grid::put_border_cell(int left_up_x, int left_up_y, int right_down_x, int right_down_y, bool horizontal) {
+    if ((left_up_x == 0 || left_up_x == field_size) && (right_down_y == 1 || right_down_y == field_size + 1)) {
+        throw Error(fence_error);
+    }
+    if (left_up_x == 0 || left_up_x == field_size) {
+        if (horizontal) {
+            throw Error(fence_error);
+        }
+        if (!this->go_right(left_up_x, left_up_y) || !this->go_right(right_down_x, left_up_y)) {
+            throw (Error(fence_error));
+        }
+        put_vertical_fence(left_up_x, left_up_y, right_down_x, right_down_y);
+        return true;
+    }
+    if (right_down_y == 1 || right_down_y == field_size + 1) {
+        if (!horizontal) {
+            throw Error(fence_error);
+        }
+        if (!this->go_down(left_up_x, left_up_y) || !this->go_down(left_up_x, right_down_y)) {
+            throw (Error(fence_error));
+        }
+        put_horizontal_fence(left_up_x, left_up_y, right_down_x, right_down_y);
+        return true;
+    }
+    return false;
+}
+
+
 void Grid::block_cells(int x, int y, int a, int b, bool horizontal) {
+    if (x < 0 || x > field_size + 1 || y < 0 || y > field_size + 1 ||
+    a < 0 || a > field_size + 1 || b < 0 || b > field_size + 1) {
+        throw Error(out_of_the_field_error);
+    }
     int left_up_x = std::min(x, a);
     int left_up_y = std::min(y, b);
     int right_down_x = x + a - left_up_x;
     int right_down_y = y + b - left_up_y;
+
     if (right_down_x - left_up_x > 1 || right_down_y - left_up_y > 1) {
         throw Error(neighbor_fence_error);
     }
     if (right_down_x - left_up_x + right_down_y - left_up_y != 2) {
         throw (Error(diagonal_fence_error));
     }
-    if (horizontal) {
-        if (!this->go_right(left_up_x, left_up_y) && !this->go_right(right_down_x, left_up_y)) {
+    bool border = put_border_cell(left_up_x, left_up_y, right_down_x, right_down_y, horizontal);
+    if (!border && horizontal) {
+        if (!this->go_right(left_up_x, left_up_y) || !this->go_right(right_down_x, left_up_y)) {
             throw (Error(fence_error));
         }
-        if (!this->go_down(left_up_x, left_up_y) && !this->go_down(left_up_x, right_down_y)) {
+        if (!this->go_down(left_up_x, left_up_y) || !this->go_down(left_up_x, right_down_y)) {
             throw Error(fence_error);
         }
-        this->grid[left_up_x][left_up_y].block_down();
-        this->grid[left_up_x][right_down_y].block_down();
-        this->grid[right_down_x][left_up_y].block_up();
-        this->grid[right_down_x][right_down_y].block_up();
+        this->put_horizontal_fence (left_up_x, left_up_y, right_down_x, right_down_y);
     }
-    else {
-        if (!this->go_down(left_up_x, left_up_y) && !this->go_down(left_up_x, right_down_y)) {
+    else if (!border) {
+        if (!this->go_down(left_up_x, left_up_y) || !this->go_down(left_up_x, right_down_y)) {
             throw (Error(fence_error));
         }
-        if (!this->go_right(left_up_x, left_up_y) && !this->go_right(left_up_x, right_down_y)) {
+        if (!this->go_right(left_up_x, left_up_y) || !this->go_right(right_down_x, left_up_y)) {
             throw Error(fence_error);
         }
-        this->grid[left_up_x][left_up_y].block_right();
-        this->grid[left_up_x][right_down_y].block_left();
-        this->grid[right_down_x][left_up_y].block_right();
-        this->grid[right_down_x][right_down_y].block_left();
+        this->put_vertical_fence (left_up_x, left_up_y, right_down_x, right_down_y);
     }
 }
 
 
 // delete a fence
 
+void Grid::del_horizontal_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y){
+    this->grid[left_up_x][left_up_y].unblock_down();
+    this->grid[left_up_x][right_down_y].unblock_down();
+    this->grid[right_down_x][left_up_y].unblock_up();
+    this->grid[right_down_x][right_down_y].unblock_up();
+}
+
+void Grid::del_vertical_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y){
+    this->grid[left_up_x][left_up_y].unblock_right();
+    this->grid[left_up_x][right_down_y].unblock_left();
+    this->grid[right_down_x][left_up_y].unblock_right();
+    this->grid[right_down_x][right_down_y].unblock_left();
+}
+
+bool Grid::del_border_cell(int left_up_x, int left_up_y, int right_down_x, int right_down_y, bool horizontal) {
+    if ((left_up_x == 0 || left_up_x == field_size) && (right_down_y == 1 || right_down_y == field_size + 1)) {
+        throw Error(not_deletable_fence);
+    }
+    if (left_up_x == 0 || left_up_x == field_size) {
+        if (horizontal) {
+            throw Error(not_deletable_fence);
+        }
+        if (!(!this->go_right(left_up_x, left_up_y) && !this->go_right(right_down_x, left_up_y))) {
+            throw (Error(fence_error));
+        }
+        del_vertical_fence(left_up_x, left_up_y, right_down_x, right_down_y);
+        return true;
+    }
+    if (right_down_y == 1 || right_down_y == field_size + 1) {
+        if (!horizontal) {
+            throw Error(not_deletable_fence);
+        }
+        if (!(!this->go_down(left_up_x, left_up_y) && !this->go_down(left_up_x, right_down_y))) {
+            throw (Error(fence_error));
+        }
+        del_horizontal_fence(left_up_x, left_up_y, right_down_x, right_down_y);
+        return true;
+    }
+    return false;
+
+}
+
 void Grid::unblock_cells(int x, int y, int a, int b, bool horizontal) {
+    if (x < 0 || x > field_size + 1 || y < 0 || y > field_size + 1 ||
+    a < 0 || a > field_size + 1 || b < 0 || b > field_size + 1) {
+        throw Error(out_of_the_field_error);
+    }
     int left_up_x = std::min(x, a);
     int left_up_y = std::min(y, b);
     int right_down_x = x + a - left_up_x;
     int right_down_y = y + b - left_up_y;
-
-    if (horizontal) {
-        this->grid[left_up_x][left_up_y].unblock_down();
-        this->grid[left_up_x][right_down_y].unblock_down();
-        this->grid[right_down_x][left_up_y].unblock_up();
-        this->grid[right_down_x][right_down_y].unblock_up();
+    bool border = del_border_cell(left_up_x, left_up_y, right_down_x, right_down_y, horizontal);
+    if (horizontal && !border) {
+        if (!(!this->go_down(left_up_x, left_up_y) && !this->go_down(left_up_x, right_down_y))) {
+            throw (Error(fence_not_exist_error));
+        }
+        this->del_horizontal_fence(left_up_x, left_up_y, right_down_x, right_down_y);
     }
-    else {
-        this->grid[left_up_x][left_up_y].unblock_right();
-        this->grid[left_up_x][right_down_y].unblock_left();
-        this->grid[right_down_x][left_up_y].unblock_right();
-        this->grid[right_down_x][right_down_y].unblock_left();
+    else if (!border) {
+        if (!(!this->go_right(left_up_x, left_up_y) && !this->go_right(right_down_x, left_up_y))) {
+            throw (Error(fence_not_exist_error));
+        }
+        this->del_vertical_fence(left_up_x, left_up_y, right_down_x, right_down_y);
     }
-}
-
-
-// asks if player can go to this direction
-bool Grid::go_up(int x, int y) {
-    return this->grid[x][y].if_up();
-}
-
-bool Grid::go_down(int x, int y) {
-    return this->grid[x][y].if_down();
-}
-bool Grid::go_left(int x, int y) {
-    return this->grid[x][y].if_left();
-}
-bool Grid::go_right(int x, int y) {
-    return this->grid[x][y].if_right();
-}
-
-// sends the information about the cell
-Cell& Grid::get_cell(int x, int y) {
-    return this->grid[x][y];
 }
 
 
@@ -147,13 +231,13 @@ Cell& Grid::get_cell(int x, int y) {
 // moves player to this coordinates
 void Player::move_pawn(int x, int y, Grid& grid) {
     if (x == this->x && y == this->y) throw (Error(same_cell_error));
-    if (abs(this->x - x) > 1 || abs(this->y - y) > 1) {
+    if (std::abs(this->x - x) > 1 || std::abs(this->y - y) > 1) {
         throw (Error(neighbor_cell_error));
     }
-    if (abs(this->x - x) + abs(this->y - y) > 1) {
+    if (std::abs(this->x - x) + std::abs(this->y - y) > 1) {
         throw (Error(diagonal_movement_error));
     }
-    if (x == 0 || y == 0 || x == field_size + 1 || y == field_size + 1) {
+    if (x <= 0 || y <= 0 || x >= field_size + 1 || y >= field_size + 1) {
         throw (Error(out_of_the_field_error));
     }
     if (x < this->x) {
@@ -173,12 +257,12 @@ void Player::move_pawn(int x, int y, Grid& grid) {
 }
 
 // returns the coordinates of the player
-std::pair<int, int> Player::get_position() {
+std::pair<int, int> Player::get_position() const{
     return std::make_pair(this->x, this->y);
 }
 
 // returns left fences in the inventory
-int Player::get_fences_num() {
+int Player::get_fences_num() const {
     return this->fences_num;
 }
 
@@ -189,17 +273,18 @@ void Player::delete_fence(int first_x, int first_y, int second_x, int second_y, 
 
 // puts the fence on this coordinates
 void Player::put_the_fence(bool first_player, Player& another_player, int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid) {
-    this->fences_num -= 1;
+    if (this->fences_num <= 0) throw Error(no_fences_left);
     grid.block_cells(first_x, first_y, second_x, second_y, horizontal);
+    this->fences_num -= 1;
     if (first_player) {
         std::pair<int, int> pos = this->get_position();
-        std::pair<int, std::pair<int, int>> ways = bfs_pl_1(grid, pos.first, pos.second);
+        std::pair<int, std::pair<int, int>> ways = find_way_first(grid, pos.first, pos.second);
         if (ways.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
         }
         pos = another_player.get_position();
-        ways = bfs_pl_2(grid, pos.first, pos.second);
+        ways = find_way_second(grid, pos.first, pos.second);
         if (ways.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
@@ -207,13 +292,13 @@ void Player::put_the_fence(bool first_player, Player& another_player, int first_
     }
     else {
         std::pair<int, int> pos = this->get_position();
-        std::pair<int, std::pair<int, int>> ways = bfs_pl_2(grid, pos.first, pos.second);
+        std::pair<int, std::pair<int, int>> ways = find_way_second(grid, pos.first, pos.second);
         if (ways.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
         }
         pos = another_player.get_position();
-        ways = bfs_pl_1(grid, pos.first, pos.second);
+        ways = find_way_first(grid, pos.first, pos.second);
         if (ways.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
