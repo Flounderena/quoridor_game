@@ -2,6 +2,10 @@
 #include <cmath>
 #include <vector>
 #include <string>
+#include <algorithm>
+#include <exception>
+#include <cstdlib>
+
 const int start_fences_num = 10;
 const int field_size = 9;
 const std::string fence_error = "You can't put a fence here";
@@ -13,17 +17,20 @@ const std::string neighbor_cell_error = "You can move only on the neighbor cell"
 const std::string diagonal_movement_error = "You can't move diagonal";
 const std::string out_of_the_field_error = "You're out of the field";
 const std::string go_to_the_fence_error = "There's a fence";
+const std::string fence_not_exist_error = "There's no fence";
+const std::string not_deletable_fence = "You can't delete this fence";
+
 
 const std::string no_way_error = "You've left me no choice(";
+const std::string winner = "We've already have a winner!";
+const std::string no_fences_left = "You have no fences left";
 
 
 
 
-
-struct Error {
-    Error(std::string err) {
-        contain = err;
-    }
+struct Error : public std::exception {
+    explicit Error(std::string err) : contain(std::move(err)) {}
+    const char* what() const noexcept override { return contain.c_str(); }
     std::string contain;
 };
 
@@ -50,10 +57,10 @@ public:
     void unblock_left();
     void unblock_right();
 
-    bool if_up();
-    bool if_down();
-    bool if_left();
-    bool if_right();
+    bool if_up() const;
+    bool if_down() const;
+    bool if_left() const; 
+    bool if_right() const;
 
 private:
     bool left, right, up, down;
@@ -91,48 +98,57 @@ public:
 
     void block_cells(int first_x, int first_y, int second_x, int second_y, bool horizontal);
     void unblock_cells(int first_x, int first_y, int second_x, int second_y, bool horizontal);
-    bool go_up(int x, int y);
-    bool go_down(int x, int y);
-    bool go_left(int x, int y);
-    bool go_right(int x, int y);
-    Cell& get_cell(int x, int y);
+    bool go_up(int x, int y) const;
+    bool go_down(int x, int y) const;
+    bool go_left(int x, int y) const;
+    bool go_right(int x, int y) const;
+    const Cell& get_cell(int x, int y) const;
 
 private:
     std::vector<std::vector<Cell>> grid{ field_size + 2, std::vector<Cell>{field_size + 2} };
+    void put_vertical_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y);
+    void put_horizontal_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y);
+    bool put_border_cell(int left_up_x, int left_up_y, int right_down_x, int right_down_y, bool horizontal);
+    void del_vertical_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y);
+    void del_horizontal_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y);
+    bool del_border_cell(int left_up_x, int left_up_y, int right_down_x, int right_down_y, bool horizontal);
+
 };
 
 
 // players class
+enum class Role {First, Second};
+
 
 class Player {
 public:
+
     Player(int x_, int y_) {
         x = x_;
         y = y_;
         fences_num = start_fences_num;
-        ++players;
     }
-    Player() {
-        if (players == 0) {
-            x = 1;
-            y = field_size / 2 + field_size % 2;
-        }
-        if (players == 1) {
+
+    Player(Role r) {
+        if (r == Role::First) {
             x = field_size;
             y = field_size / 2 + field_size % 2;
         }
+        else {
+            x = 1;
+            y = field_size / 2 + field_size % 2;
+        }
         fences_num = start_fences_num;
-        ++players;
     }
 
     void move_pawn(int x, int y, Grid& grid);
-    std::pair<int, int> get_position();
-    int get_fences_num();
+    std::pair<int, int> get_position() const;
+    int get_fences_num() const;
     void put_the_fence(bool first_player, Player& another_player, int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid);
-    void delete_fence(int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid);
+
 private:
     int x, y, fences_num;
-    inline static int players = 0;
+    void delete_fence(int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid);
 };
 
 
