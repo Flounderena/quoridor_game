@@ -1,3 +1,5 @@
+#pragma once
+
 #include "utils.h"
 
 std::pair<int, std::pair<int, int>> find_way_first(Grid& grid, int x, int y);
