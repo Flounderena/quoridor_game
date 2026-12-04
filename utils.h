@@ -1,3 +1,5 @@
+#pragma once
+
 #include <iostream>
 #include <cmath>
 #include <vector>
@@ -142,6 +144,7 @@ public:
     }
 
     void move_pawn(int x, int y, Grid& grid);
+    void move_pawn(int x, int y, Grid& grid, const Player& another_player);
     std::pair<int, int> get_position() const;
     int get_fences_num() const;
     void put_the_fence(bool first_player, Player& another_player, int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid);
@@ -150,5 +153,3 @@ private:
     int x, y, fences_num;
     void delete_fence(int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid);
 };
-
-
