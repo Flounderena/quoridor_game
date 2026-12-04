@@ -348,34 +348,41 @@ void Player::delete_fence(int first_x, int first_y, int second_x, int second_y, 
 }
 
 // puts the fence on this coordinates
-void Player::put_the_fence(bool first_player, Player& another_player, int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid) {
+void Player::put_the_fence(bool first_player, Player& another_player,
+                           int first_x, int first_y,
+                           int second_x, int second_y,
+                           bool horizontal, Grid& grid) {
     if (this->fences_num <= 0) throw Error(no_fences_left);
     grid.block_cells(first_x, first_y, second_x, second_y, horizontal);
     this->fences_num -= 1;
+
+    std::pair<int, int> my_pos   = this->get_position();
+    std::pair<int, int> other_pos = another_player.get_position();
+
     if (first_player) {
-        std::pair<int, int> pos = this->get_position();
-        std::pair<int, std::pair<int, int>> ways = find_way_first(grid, pos.first, pos.second);
-        if (ways.first == -1) {
+        auto my_way = find_way_first(grid, my_pos.first, my_pos.second,
+                                     other_pos.first, other_pos.second);
+        if (my_way.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
         }
-        pos = another_player.get_position();
-        ways = find_way_second(grid, pos.first, pos.second);
-        if (ways.first == -1) {
+        auto other_way = find_way_second(grid, other_pos.first, other_pos.second,
+                                         my_pos.first, my_pos.second);
+        if (other_way.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
         }
     }
     else {
-        std::pair<int, int> pos = this->get_position();
-        std::pair<int, std::pair<int, int>> ways = find_way_second(grid, pos.first, pos.second);
-        if (ways.first == -1) {
+        auto my_way = find_way_second(grid, my_pos.first, my_pos.second,
+                                      other_pos.first, other_pos.second);
+        if (my_way.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
         }
-        pos = another_player.get_position();
-        ways = find_way_first(grid, pos.first, pos.second);
-        if (ways.first == -1) {
+        auto other_way = find_way_first(grid, other_pos.first, other_pos.second,
+                                        my_pos.first, my_pos.second);
+        if (other_way.first == -1) {
             this->delete_fence(first_x, first_y, second_x, second_y, horizontal, grid);
             throw Error(no_way_error);
         }
