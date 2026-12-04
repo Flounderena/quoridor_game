@@ -229,32 +229,6 @@ void Grid::unblock_cells(int x, int y, int a, int b, bool horizontal) {
 // Player 
 
 // moves player to this coordinates
-void Player::move_pawn(int x, int y, Grid& grid) {
-    if (x == this->x && y == this->y) throw (Error(same_cell_error));
-    if (std::abs(this->x - x) > 1 || std::abs(this->y - y) > 1) {
-        throw (Error(neighbor_cell_error));
-    }
-    if (std::abs(this->x - x) + std::abs(this->y - y) > 1) {
-        throw (Error(diagonal_movement_error));
-    }
-    if (x <= 0 || y <= 0 || x >= field_size + 1 || y >= field_size + 1) {
-        throw (Error(out_of_the_field_error));
-    }
-    if (x < this->x) {
-        if (!grid.go_up(this->x, this->y)) throw (Error(go_to_the_fence_error));
-    }
-    if (x > this->x) {
-        if (!grid.go_down(this->x, this->y)) throw (Error(go_to_the_fence_error));
-    }
-    if (y < this->y) {
-        if (!grid.go_left(this->x, this->y)) throw (Error(go_to_the_fence_error));
-    }
-    if (y > this->y) {
-        if (!grid.go_right(this->x, this->y)) throw (Error(go_to_the_fence_error));
-    }
-    this->x = x;
-    this->y = y;
-}
 
 void Player::move_pawn(int x, int y, Grid& grid, const Player& another_player) {
     auto other = another_player.get_position();
