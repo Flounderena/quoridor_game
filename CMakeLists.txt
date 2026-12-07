@@ -11,3 +11,12 @@ add_executable(maze_game utils.cpp algorithm.cpp
     main.cpp)
 
 target_link_libraries(maze_game PRIVATE ${FLTK_LIBRARIES})
+
+
+add_executable(maze_game_tests
+    utils.cpp
+    algorithm.cpp
+    test.cpp)
+
+enable_testing()
+add_test(NAME corridor_tests COMMAND maze_game_tests)
