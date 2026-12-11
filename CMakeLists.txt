@@ -11,8 +11,10 @@ add_executable(maze_game
     app.cpp
     algorithm.cpp
     board.cpp
+    cell.cpp
+    grid.cpp
+    player.cpp
     main.cpp
-    utils.cpp
 )
 
 target_link_libraries(maze_game PRIVATE ${FLTK_LIBRARIES})
@@ -20,7 +22,9 @@ target_link_libraries(maze_game PRIVATE ${FLTK_LIBRARIES})
 
 add_executable(maze_game_tests
     algorithm.cpp
-    utils.cpp
+    cell.cpp
+    grid.cpp
+    player.cpp
     test.cpp
 )
 

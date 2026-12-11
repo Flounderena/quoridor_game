@@ -1,6 +1,7 @@
 #pragma once
 
-#include "utils.h"
+#include "player.h"
+#include "grid.h"
 
 std::pair<int, std::pair<int, int>> find_way_first(Grid& grid, int x, int y, int ox, int oy);
 std::pair<int, std::pair<int, int>> find_way_second(Grid& grid, int x, int y, int ox, int oy);
