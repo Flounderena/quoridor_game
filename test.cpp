@@ -50,12 +50,12 @@ static void expect_no_error(F&& f, const std::string& name) {
 
 void test_grid_borders() {
     Grid g;
-    check(!g.go_up(1, 1),                "Grid: top border blocks up");
-    check(!g.go_down(field_size, 1),     "Grid: bottom border blocks down");
-    check(!g.go_left(1, 1),              "Grid: left border blocks left");
-    check(!g.go_right(1, field_size),    "Grid: right border blocks right");
-    check(g.go_down(1, 1),               "Grid: inner cell can go down");
-    check(g.go_right(5, 5),              "Grid: inner cell can go right");
+    check(!g.go_up(1, 1),             "Grid: top border blocks up");
+    check(!g.go_down(field_size, 1),  "Grid: bottom border blocks down");
+    check(!g.go_left(1, 1),           "Grid: left border blocks left");
+    check(!g.go_right(1, field_size), "Grid: right border blocks right");
+    check(g.go_down(1, 1),            "Grid: inner cell can go down");
+    check(g.go_right(5, 5),           "Grid: inner cell can go right");
 }
 
 void test_player_construction() {
@@ -114,7 +114,8 @@ void test_jump_straight() {
     Grid g;
     Player p1(5, 5), p2(5, 4);
     p1.move_pawn(5, 3, g, p2);
-    check(p1.get_position() == std::make_pair(5, 3), "Straight jump over opponent");
+    check(p1.get_position() == std::make_pair(5, 3),
+          "Straight jump over opponent");
 }
 
 void test_jump_side_blocked_straight() {
@@ -173,35 +174,64 @@ void test_fence_errors() {
     expect_error([&]{ p1.put_the_fence(true, p2, field_size + 2, 3,
                                        field_size + 3, 4, true, g); },
                  out_of_the_field_error, "Fence outside the field (too large)");
-    expect_error([&]{ p1.put_the_fence(true, p2, 0, 5, 1, 6, true, g); },
-                 fence_error, "Horizontal fence on top border");
-    expect_error([&]{ p1.put_the_fence(true, p2, 5, 0, 6, 1, false, g); },
-                 fence_error, "Vertical fence on left border");
-    expect_error([&]{ p1.put_the_fence(true, p2, 0, 0, 1, 1, true, g); },
-                 fence_error, "Fence in the corner");
 }
 
-void test_valid_border_fence() {
+// Все 8 граничных комбинаций должны быть запрещены
+void test_border_fences_forbidden() {
     Grid g;
     Player p1(5, 5), p2(9, 5);
-    p1.put_the_fence(true, p2, 0, 4, 1, 5, false, g);
-    check(!g.go_right(0, 4), "Border fence: (0,4).right blocked");
-    check(!g.go_right(1, 4), "Border fence: (1,4).right blocked");
+
+    // горизонтальные на верхней / нижней границе
+    expect_error([&]{ p1.put_the_fence(true, p2, 0, 5, 1, 6, true, g); },
+                 fence_error, "Horizontal fence on top border");
+    expect_error([&]{ p1.put_the_fence(true, p2, field_size, 5,
+                                       field_size + 1, 6, true, g); },
+                 fence_error, "Horizontal fence on bottom border");
+    // горизонтальные на левой / правой границе
+    expect_error([&]{ p1.put_the_fence(true, p2, 4, 0, 5, 1, true, g); },
+                 fence_error, "Horizontal fence on left border");
+    expect_error([&]{ p1.put_the_fence(true, p2, 4, field_size,
+                                       5, field_size + 1, true, g); },
+                 fence_error, "Horizontal fence on right border");
+
+    // вертикальные на верхней / нижней границе
+    expect_error([&]{ p1.put_the_fence(true, p2, 0, 4, 1, 5, false, g); },
+                 fence_error, "Vertical fence on top border");
+    expect_error([&]{ p1.put_the_fence(true, p2, field_size, 4,
+                                       field_size + 1, 5, false, g); },
+                 fence_error, "Vertical fence on bottom border");
+    // вертикальные на левой / правой границе
+    expect_error([&]{ p1.put_the_fence(true, p2, 5, 0, 6, 1, false, g); },
+                 fence_error, "Vertical fence on left border");
+    expect_error([&]{ p1.put_the_fence(true, p2, 5, field_size,
+                                       6, field_size + 1, false, g); },
+                 fence_error, "Vertical fence on right border");
+
+    // угловые
+    expect_error([&]{ p1.put_the_fence(true, p2, 0, 0, 1, 1, true, g); },
+                 fence_error, "Fence in the corner");
+
+    check(p1.get_fences_num() == start_fences_num,
+          "Rejected border fences did not spend a fence");
 }
 
 void test_no_way() {
+    // Полное окружение (2,2) внутренними заборами — без граничных.
     Grid g;
-    Player p1(2, 1), p2(9, 5);
+    Player p1(2, 2), p2(9, 5);
 
-    expect_no_error([&]{ p2.put_the_fence(false, p1, 1, 1, 2, 2, false, g); },
-                    "Fence 1 (right of player1)");
-    expect_no_error([&]{ p2.put_the_fence(false, p1, 1, 0, 2, 1, true,  g); },
-                    "Fence 2 (up of player1)");
-    expect_error([&]{ p2.put_the_fence(false, p1, 2, 0, 3, 1, true, g); },
+    expect_no_error([&]{ p2.put_the_fence(false, p1, 1, 1, 2, 2, true,  g); },
+                    "Fence 1 (up of player1)");
+    expect_no_error([&]{ p2.put_the_fence(false, p1, 2, 2, 3, 3, true,  g); },
+                    "Fence 2 (down of player1)");
+    expect_no_error([&]{ p2.put_the_fence(false, p1, 2, 1, 3, 2, false, g); },
+                    "Fence 3 (left of player1)");
+    expect_error([&]{ p2.put_the_fence(false, p1, 1, 2, 2, 3, false, g); },
                  no_way_error,
-                 "Fence fully enclosing player1 -> no_way_error");
-    check(g.go_down(2, 1),
-          "Enclosing fence rolled back (down of (2,1) restored)");
+                 "Fence 4 (right of player1) -> no_way_error");
+
+    check(g.go_right(2, 2),
+          "Enclosing fence rolled back (right of (2,2) restored)");
 }
 
 void test_no_fences_left() {
@@ -230,10 +260,28 @@ void test_unblock_errors() {
                  fence_not_exist_error, "Removing nonexistent horizontal fence");
     expect_error([&]{ g.unblock_cells(5, 5, 6, 6, false); },
                  fence_not_exist_error, "Removing nonexistent vertical fence");
-    expect_error([&]{ g.unblock_cells(0, 0, 1, 1, true); },
+
+    // угол
+    expect_error([&]{ g.unblock_cells(0, 0, 1, 1, true);  },
                  not_deletable_fence, "Removing a corner fence");
     expect_error([&]{ g.unblock_cells(0, 0, 1, 1, false); },
                  not_deletable_fence, "Removing a corner fence (vertical)");
+
+    // все остальные грани
+    expect_error([&]{ g.unblock_cells(0, 3, 1, 4, false); },
+                 not_deletable_fence, "Removing vertical fence on top border");
+    expect_error([&]{ g.unblock_cells(field_size, 3, field_size + 1, 4, false); },
+                 not_deletable_fence, "Removing vertical fence on bottom border");
+    expect_error([&]{ g.unblock_cells(3, 0, 4, 1, true); },
+                 not_deletable_fence, "Removing horizontal fence on left border");
+    expect_error([&]{ g.unblock_cells(3, field_size, 4, field_size + 1, true); },
+                 not_deletable_fence, "Removing horizontal fence on right border");
+
+    // некорректная геометрия
+    expect_error([&]{ g.unblock_cells(5, 5, 7, 7, true); },
+                 neighbor_fence_error, "Removing non-adjacent cells");
+    expect_error([&]{ g.unblock_cells(5, 5, 5, 6, true); },
+                 diagonal_fence_error, "Removing cells in the same column");
 }
 
 void test_find_way_at_finish() {
@@ -272,12 +320,14 @@ void test_find_way_counts() {
 }
 
 void test_find_way_no_path() {
+    // окружение (2,2) внутренними заборами
     Grid g;
-    g.block_cells(1, 1, 2, 2, false);
-    g.block_cells(1, 0, 2, 1, true);
-    g.block_cells(2, 0, 3, 1, true);
+    g.block_cells(1, 1, 2, 2, true);
+    g.block_cells(2, 2, 3, 3, true);
+    g.block_cells(2, 1, 3, 2, false);
+    g.block_cells(1, 2, 2, 3, false);
 
-    auto r1 = find_way_first(g, 2, 1, 9, 5);
+    auto r1 = find_way_first(g, 2, 2, 9, 5);
     check(r1.first == -1, "find_way_first: -1 if no path exists");
     check(r1.second == std::make_pair(-1, -1),
           "find_way_first: {-1,{-1,-1}} when no path");
@@ -285,11 +335,12 @@ void test_find_way_no_path() {
 
 void test_find_way_second_no_path() {
     Grid g;
-    g.block_cells(1, 1, 2, 2, false);
-    g.block_cells(1, 0, 2, 1, true);
-    g.block_cells(2, 0, 3, 1, true);
+    g.block_cells(1, 1, 2, 2, true);
+    g.block_cells(2, 2, 3, 3, true);
+    g.block_cells(2, 1, 3, 2, false);
+    g.block_cells(1, 2, 2, 3, false);
 
-    auto r = find_way_second(g, 2, 1, 9, 5);
+    auto r = find_way_second(g, 2, 2, 9, 5);
     check(r.first == -1, "find_way_second: -1 if no path exists");
 }
 
@@ -309,11 +360,12 @@ void test_choose_a_move_winner_p2() {
 
 void test_choose_a_move_no_way() {
     Game g;
-    Player p1(2, 1), p2(5, 5);
+    Player p1(2, 2), p2(5, 5);
 
-    g.field.block_cells(1, 1, 2, 2, false);
-    g.field.block_cells(1, 0, 2, 1, true);
-    g.field.block_cells(2, 0, 3, 1, true);
+    g.field.block_cells(1, 1, 2, 2, true);
+    g.field.block_cells(2, 2, 3, 3, true);
+    g.field.block_cells(2, 1, 3, 2, false);
+    g.field.block_cells(1, 2, 2, 3, false);
 
     expect_error([&]{ g.choose_a_move(p1, p2, g.field); },
                  no_way_error,
@@ -328,8 +380,8 @@ void test_choose_a_move_runs() {
     expect_no_error([&]{ g.choose_a_move(g.Player1, g.Player2, g.field); },
                     "choose_a_move runs without error from initial position");
 
-    bool moved  = g.Player2.get_position() != p2_before;
-    bool placed = g.Player2.get_fences_num() < f_before;
+    bool moved  = g.Player2.get_position()      != p2_before;
+    bool placed = g.Player2.get_fences_num()    <  f_before;
     check(moved || placed,
           "choose_a_move: Player2 either moved or placed a fence");
 }
@@ -359,7 +411,7 @@ int main() {
         test_fence_placement();
         test_vertical_fence_placement();
         test_fence_errors();
-        test_valid_border_fence();
+        test_border_fences_forbidden();   // было test_valid_border_fence
         test_no_way();
         test_no_fences_left();
         test_unblock_errors();
