@@ -92,7 +92,7 @@ class App : public Fl_Window {
         message = "Новая игра. Ходит игрок 1"; refresh();
     }
 
-        void layout() {
+    void layout() {
         int W = w(), H = h();
         int left = 24, top = 20, gap = 34, right = 24, bottom = 24;
         int panel_min = 210;
@@ -106,7 +106,7 @@ class App : public Fl_Window {
         int panel_w = W - px - right;
         if (panel_w < panel_min) panel_w = panel_min;
 
-        int btn_h = 50, btn_gap = 12, by = 330;
+        int btn_h = 68, btn_gap = 14, by = 330;
 
         title_box->resize(left, top, board_size, 38);
         board->resize(left, 82, board_size, board_size);
@@ -136,6 +136,11 @@ public:
         vert_btn = new Fl_Button(580, 418, 210, 36, "Поставить стену |");
         restart_btn = new Fl_Button(580, 476, 210, 36, "Новая игра");
 
+        move_btn->labelsize(20);
+        horiz_btn->labelsize(20);
+        vert_btn->labelsize(20);
+        restart_btn->labelsize(20);
+
         mode_choice = new Fl_Choice(580, 108, 210, 30);
         mode_choice->add("Против компьютера"); 
         mode_choice->add("Два игрока");
@@ -146,6 +151,13 @@ public:
         message_box = new Fl_Box(580, 236, 210, 76, message.c_str());
         message_box->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
         
+        title_box->labelsize(28);
+        mode_label->labelsize(22);
+        mode_choice->textsize(20);
+        turn_box->labelsize(22);
+        fences_box->labelsize(22);
+        message_box->labelsize(20);
+
         move_btn->callback([](Fl_Widget*, void* p) { 
             auto* a = (App*)p; a->wall_mode = 0;
             a->message = "Выбрано перемещение";
@@ -166,7 +178,7 @@ public:
         }, this);
         end();
 
-        size_range(600, 600);
+        size_range(1000, 600);
         resizable(board);
 
         layout();
