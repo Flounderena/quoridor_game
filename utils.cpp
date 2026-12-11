@@ -101,8 +101,8 @@ bool Grid::put_border_cell(int left_up_x, int left_up_y, int right_down_x, int r
         if (!this->go_right(left_up_x, left_up_y) || !this->go_right(right_down_x, left_up_y)) {
             throw (Error(fence_error));
         }
-        put_vertical_fence(left_up_x, left_up_y, right_down_x, right_down_y);
-        return true;
+        // put_vertical_fence(left_up_x, left_up_y, right_down_x, right_down_y);
+        // return true;
     }
     if (right_down_y == 1 || right_down_y == field_size + 1) {
         if (!horizontal) {
@@ -111,8 +111,8 @@ bool Grid::put_border_cell(int left_up_x, int left_up_y, int right_down_x, int r
         if (!this->go_down(left_up_x, left_up_y) || !this->go_down(left_up_x, right_down_y)) {
             throw (Error(fence_error));
         }
-        put_horizontal_fence(left_up_x, left_up_y, right_down_x, right_down_y);
-        return true;
+        // put_horizontal_fence(left_up_x, left_up_y, right_down_x, right_down_y);
+        // return true;
     }
     return false;
 }
@@ -181,7 +181,7 @@ bool Grid::del_border_cell(int left_up_x, int left_up_y, int right_down_x, int r
             throw Error(not_deletable_fence);
         }
         if (!(!this->go_right(left_up_x, left_up_y) && !this->go_right(right_down_x, left_up_y))) {
-            throw (Error(fence_error));
+            throw (Error(not_deletable_fence)); // ИСПРАВЛЕНО: было fence_error
         }
         del_vertical_fence(left_up_x, left_up_y, right_down_x, right_down_y);
         return true;
@@ -191,7 +191,7 @@ bool Grid::del_border_cell(int left_up_x, int left_up_y, int right_down_x, int r
             throw Error(not_deletable_fence);
         }
         if (!(!this->go_down(left_up_x, left_up_y) && !this->go_down(left_up_x, right_down_y))) {
-            throw (Error(fence_error));
+            throw (Error(not_deletable_fence)); // ИСПРАВЛЕНО: было fence_error
         }
         del_horizontal_fence(left_up_x, left_up_y, right_down_x, right_down_y);
         return true;
@@ -209,6 +209,15 @@ void Grid::unblock_cells(int x, int y, int a, int b, bool horizontal) {
     int left_up_y = std::min(y, b);
     int right_down_x = x + a - left_up_x;
     int right_down_y = y + b - left_up_y;
+
+    // ИСПРАВЛЕНО: добавлены проверки геометрии (как в block_cells)
+    if (right_down_x - left_up_x > 1 || right_down_y - left_up_y > 1) {
+        throw Error(neighbor_fence_error);
+    }
+    if (right_down_x - left_up_x + right_down_y - left_up_y != 2) {
+        throw (Error(diagonal_fence_error));
+    }
+
     bool border = del_border_cell(left_up_x, left_up_y, right_down_x, right_down_y, horizontal);
     if (horizontal && !border) {
         if (!(!this->go_down(left_up_x, left_up_y) && !this->go_down(left_up_x, right_down_y))) {
@@ -317,8 +326,9 @@ int Player::get_fences_num() const {
 }
 
 void Player::delete_fence(int first_x, int first_y, int second_x, int second_y, bool horizontal, Grid& grid) {
-    this->fences_num += 1;
+    // ИСПРАВЛЕНО: сначала удаляем забор, потом увеличиваем счетчик
     grid.unblock_cells(first_x, first_y, second_x, second_y, horizontal);
+    this->fences_num += 1;
 }
 
 // puts the fence on this coordinates
