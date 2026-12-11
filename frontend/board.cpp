@@ -1,6 +1,5 @@
 #include "board.h"
 #include "app.h"
-#include "algorithm.h"
 #include <FL/fl_draw.H>
 #include <FL/Fl.H>
 

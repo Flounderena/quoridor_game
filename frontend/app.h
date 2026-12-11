@@ -6,7 +6,7 @@
 #include <FL/Fl_Choice.H>
 #include <memory>
 #include <string>
-#include "algorithm.h"
+#include "../backend/algorithm.h"
 
 class Board;
 

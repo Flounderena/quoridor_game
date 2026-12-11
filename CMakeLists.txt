@@ -8,12 +8,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(FLTK REQUIRED)
 
 add_executable(maze_game
-    app.cpp
-    algorithm.cpp
-    board.cpp
-    cell.cpp
-    grid.cpp
-    player.cpp
+    frontend/app.cpp
+    frontend/board.cpp
+
+    backend/algorithm.cpp
+    backend/cell.cpp
+    backend/grid.cpp
+    backend/player.cpp
+
     main.cpp
 )
 
@@ -21,10 +23,11 @@ target_link_libraries(maze_game PRIVATE ${FLTK_LIBRARIES})
 
 
 add_executable(maze_game_tests
-    algorithm.cpp
-    cell.cpp
-    grid.cpp
-    player.cpp
+    backend/algorithm.cpp
+    backend/cell.cpp
+    backend/grid.cpp
+    backend/player.cpp
+    
     test.cpp
 )
 

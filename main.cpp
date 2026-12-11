@@ -1,4 +1,4 @@
-#include "app.h"
+#include "frontend/app.h"
 #include <FL/Fl.H>
 
 int main() {
