@@ -54,16 +54,22 @@ class App : public Fl_Window {
     }
 
     void after_move() {
-        if (check_winner()) return;
+        if (check_winner()) 
+            return;
+        
         if (vs_computer && first_turn) {
-            first_turn = false; refresh();
+            first_turn = false; 
             try {
                 game->choose_a_move(game->Player1, game->Player2, game->field);
-                if (!check_winner()) first_turn = true;
+                if (!check_winner()) 
+                    first_turn = true;
             } catch (const Error& e) {
-                message = std::string("Ошибка компьютера: ") + e.what(); finished = true;
+                message = std::string("Ошибка компьютера: ") + e.what(); 
+                finished = true;
             }
-        } else first_turn = !first_turn;
+        } else {
+            first_turn = !first_turn;
+        } 
     }
 
     void click_cell(int r, int c) {
@@ -71,15 +77,19 @@ class App : public Fl_Window {
         Player& player = first_turn ? game->Player1 : game->Player2;
         Player& other = first_turn ? game->Player2 : game->Player1;
         try {
-            if (!wall_mode) player.move_pawn(r, c, game->field, other);
+            if (!wall_mode) 
+                player.move_pawn(r, c, game->field, other);
             else {
-                if (r >= field_size || c >= field_size) throw Error("Для стены выбери клетку в рядах и столбцах 1–8");
+                if (r >= field_size || c >= field_size) 
+                    throw Error("Для стены выбери клетку в рядах и столбцах 1–8");
                 player.put_the_fence(first_turn, other, r, c, r + 1, c + 1, wall_mode == 1, game->field);
             }
             message = wall_mode ? "Стена установлена" : "Ход выполнен";
             wall_mode = 0;
             after_move();
-        } catch (const Error& e) { message = e.what(); }
+        } catch (const Error& e) { 
+            message = e.what();
+        }
         refresh();
     }
 
@@ -89,7 +99,8 @@ class App : public Fl_Window {
         finished = false;
         wall_mode = 0;
         vs_computer = mode_choice->value() == 0;
-        message = "Новая игра. Ходит игрок 1"; refresh();
+        message = "Новая игра. Ходит игрок 1"; 
+        refresh();
     }
 
     void layout() {
@@ -117,14 +128,20 @@ class App : public Fl_Window {
         fences_box->resize(px, 196, panel_w, 30);
         message_box->resize(px, 236, panel_w, 76);
 
-        move_btn->resize(px, by, panel_w, btn_h);    by += btn_h + btn_gap;
-        horiz_btn->resize(px, by, panel_w, btn_h);   by += btn_h + btn_gap;
-        vert_btn->resize(px, by, panel_w, btn_h);    by += btn_h + btn_gap;
+        move_btn->resize(px, by, panel_w, btn_h);
+        by += btn_h + btn_gap;
+        
+        horiz_btn->resize(px, by, panel_w, btn_h);
+        by += btn_h + btn_gap;
+        
+        vert_btn->resize(px, by, panel_w, btn_h);
+        by += btn_h + btn_gap;
+        
         restart_btn->resize(px, by, panel_w, btn_h);
     }
 
 public:
-    App() : Fl_Window(830, 660, "Коридор") {
+    App() : Fl_Window(1000, 660, "Коридор") {
         begin();
         board = new Board(24, 82, 522, 522, this);
 
@@ -159,30 +176,34 @@ public:
         message_box->labelsize(20);
 
         move_btn->callback([](Fl_Widget*, void* p) { 
-            auto* a = (App*)p; a->wall_mode = 0;
+            auto* a = static_cast<App*>(p);
+            a->wall_mode = 0;
             a->message = "Выбрано перемещение";
             a->refresh();
         }, this);
         horiz_btn->callback([](Fl_Widget*, void* p) { 
-            auto* a = (App*)p; a->wall_mode = 1;
+            auto* a = static_cast<App*>(p);
+            a->wall_mode = 1;
             a->message = "Кликни по верхней левой клетке места для стены"; 
             a->refresh();
         }, this);
         vert_btn->callback([](Fl_Widget*, void* p) { 
-            auto* a = (App*)p; a->wall_mode = 2; 
+            auto* a = static_cast<App*>(p);
+            a->wall_mode = 2; 
             a->message = "Кликни по верхней левой клетке места для стены"; 
             a->refresh();
         }, this);
         restart_btn->callback([](Fl_Widget*, void* p) { 
-            ((App*)p)->new_game();
+            static_cast<App*>(p)->new_game();
         }, this);
         end();
 
-        size_range(1000, 600);
+        size_range(1000, 660);
         resizable(board);
 
         layout();
-        color(FL_WHITE); refresh();
+        color(FL_WHITE); 
+        refresh();
     }
 
     void resize(int X, int Y, int W, int H) override {
@@ -195,42 +216,73 @@ public:
 
 void Board::draw() {
     const int cell = w() / field_size;
-    fl_color(fl_rgb_color(248, 246, 238)); fl_rectf(x(), y(), w(), h());
+    fl_color(fl_rgb_color(248, 246, 238)); 
+    fl_rectf(x(), y(), w(), h());
 
-    for (int r = 1; r <= field_size; ++r) for (int c = 1; c <= field_size; ++c) {
-        fl_color((r + c) % 2 ? fl_rgb_color(232, 224, 207) : fl_rgb_color(245, 239, 226));
-        int px = x() + (c - 1) * cell, py = y() + (r - 1) * cell;
-        fl_rectf(px, py, cell, cell); fl_color(fl_rgb_color(185, 176, 159)); fl_rect(px, py, cell, cell);
+    for (int r = 1; r <= field_size; ++r) {
+        for (int c = 1; c <= field_size; ++c) {
+            fl_color((r + c) % 2 ? fl_rgb_color(232, 224, 207) : fl_rgb_color(245, 239, 226));
+            int px = x() + (c - 1) * cell;
+            int py = y() + (r - 1) * cell;
+            fl_rectf(px, py, cell, cell);
+            fl_color(fl_rgb_color(185, 176, 159));
+            fl_rect(px, py, cell, cell);
+        }
     }
     
     const Grid& g = app->game->field;
-    fl_color(fl_rgb_color(112, 70, 37)); fl_line_style(FL_SOLID, 9);
-    for (int r = 1; r < field_size; ++r) for (int c = 1; c < field_size; ++c)
-        if (!g.go_down(r, c) && !g.go_down(r, c + 1))
-            fl_line(x() + (c - 1) * cell + 4, y() + r * cell, x() + (c + 1) * cell - 4, y() + r * cell);
-    for (int r = 1; r < field_size; ++r) for (int c = 1; c < field_size; ++c)
-        if (!g.go_right(r, c) && !g.go_right(r + 1, c))
-            fl_line(x() + c * cell, y() + (r - 1) * cell + 4, x() + c * cell, y() + (r + 1) * cell - 4);
+    
+    fl_color(fl_rgb_color(112, 70, 37)); 
+    fl_line_style(FL_SOLID, 9);
+
+    for (int r = 1; r < field_size; ++r) {
+        for (int c = 1; c < field_size; ++c) {
+            if (!g.go_down(r, c) && !g.go_down(r, c + 1))
+                fl_line(x() + (c - 1) * cell + 4, y() + r * cell, x() + (c + 1) * cell - 4, y() + r * cell);
+        }
+   }
+
+    for (int r = 1; r < field_size; ++r) {
+        for (int c = 1; c < field_size; ++c) {
+            if (!g.go_right(r, c) && !g.go_right(r + 1, c))
+                fl_line(x() + c * cell, y() + (r - 1) * cell + 4, x() + c * cell, y() + (r + 1) * cell - 4);
+        }
+    }
+    
     fl_line_style(0);
 
     auto pawn = [&](Player& p, Fl_Color color) {
-        auto pos = p.get_position(); int cx = x() + (pos.second - 1) * cell + cell / 2;
+        auto pos = p.get_position(); 
+        int cx = x() + (pos.second - 1) * cell + cell / 2;
         int cy = y() + (pos.first - 1) * cell + cell / 2;
-        int d = cell / 2; if (d < 4) d = 4;
-        fl_color(color); fl_pie(cx - d / 2, cy - d / 2, d, d, 0, 360);
-        fl_color(FL_WHITE); fl_arc(cx - d / 2, cy - d / 2, d, d, 0, 360);
+        
+        int d = cell / 2; 
+        if (d < 4) {
+            d = 4;
+        } 
+        
+        fl_color(color);
+        fl_pie(cx - d / 2, cy - d / 2, d, d, 0, 360);
+        fl_color(FL_WHITE);
+        fl_arc(cx - d / 2, cy - d / 2, d, d, 0, 360);
     };
     
     pawn(app->game->Player1, fl_rgb_color(48, 105, 190));
     pawn(app->game->Player2, fl_rgb_color(190, 65, 58));
-    fl_color(FL_BLACK); fl_rect(x(), y(), w(), h());
+    fl_color(FL_BLACK); 
+    fl_rect(x(), y(), w(), h());
 }
 
 int Board::handle(int e) {
-    if (e != FL_PUSH || Fl::event_button() != FL_LEFT_MOUSE) return Fl_Widget::handle(e);
+    if (e != FL_PUSH || Fl::event_button() != FL_LEFT_MOUSE) {
+        return Fl_Widget::handle(e);
+    } 
+
     int c = (Fl::event_x() - x()) / (w() / field_size) + 1;
     int r = (Fl::event_y() - y()) / (h() / field_size) + 1;
-    if (r >= 1 && r <= field_size && c >= 1 && c <= field_size) app->click_cell(r, c);
+    if (r >= 1 && r <= field_size && c >= 1 && c <= field_size) {
+        app->click_cell(r, c);
+    }
     return 1;
 }
 
