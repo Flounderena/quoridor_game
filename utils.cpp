@@ -136,18 +136,12 @@ void Grid::block_cells(int x, int y, int a, int b, bool horizontal) {
     }
     bool border = put_border_cell(left_up_x, left_up_y, right_down_x, right_down_y, horizontal);
     if (!border && horizontal) {
-        if (!this->go_right(left_up_x, left_up_y) || !this->go_right(right_down_x, left_up_y)) {
-            throw (Error(fence_error));
-        }
         if (!this->go_down(left_up_x, left_up_y) || !this->go_down(left_up_x, right_down_y)) {
             throw Error(fence_error);
         }
         this->put_horizontal_fence (left_up_x, left_up_y, right_down_x, right_down_y);
     }
     else if (!border) {
-        if (!this->go_down(left_up_x, left_up_y) || !this->go_down(left_up_x, right_down_y)) {
-            throw (Error(fence_error));
-        }
         if (!this->go_right(left_up_x, left_up_y) || !this->go_right(right_down_x, left_up_y)) {
             throw Error(fence_error);
         }
