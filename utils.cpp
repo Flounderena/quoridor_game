@@ -101,8 +101,6 @@ bool Grid::put_border_cell(int left_up_x, int left_up_y, int right_down_x, int r
         if (!this->go_right(left_up_x, left_up_y) || !this->go_right(right_down_x, left_up_y)) {
             throw (Error(fence_error));
         }
-        // put_vertical_fence(left_up_x, left_up_y, right_down_x, right_down_y);
-        // return true;
     }
     if (right_down_y == 1 || right_down_y == field_size + 1) {
         if (!horizontal) {
@@ -111,8 +109,6 @@ bool Grid::put_border_cell(int left_up_x, int left_up_y, int right_down_x, int r
         if (!this->go_down(left_up_x, left_up_y) || !this->go_down(left_up_x, right_down_y)) {
             throw (Error(fence_error));
         }
-        // put_horizontal_fence(left_up_x, left_up_y, right_down_x, right_down_y);
-        // return true;
     }
     return false;
 }

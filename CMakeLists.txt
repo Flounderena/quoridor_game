@@ -7,16 +7,22 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(FLTK REQUIRED)
 
-add_executable(maze_game utils.cpp algorithm.cpp
-    main.cpp)
+add_executable(maze_game
+    app.cpp
+    algorithm.cpp
+    board.cpp
+    main.cpp
+    utils.cpp
+)
 
 target_link_libraries(maze_game PRIVATE ${FLTK_LIBRARIES})
 
 
 add_executable(maze_game_tests
-    utils.cpp
     algorithm.cpp
-    test.cpp)
+    utils.cpp
+    test.cpp
+)
 
 enable_testing()
 add_test(NAME corridor_tests COMMAND maze_game_tests)
