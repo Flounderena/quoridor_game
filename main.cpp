@@ -14,6 +14,12 @@ class Board : public Fl_Widget {
     App* app;
 public:
     Board(int x, int y, int w, int h, App* a) : Fl_Widget(x, y, w, h), app(a) {}
+
+    void resize(int X, int Y, int W, int H) override {
+        int s = W < H ? W : H;
+        Fl_Widget::resize(X, Y, s, s);
+    }
+
     void draw() override;
     int handle(int e) override;
 };
@@ -126,6 +132,8 @@ public:
             ((App*)p)->new_game();
         }, this);
         end();
+        
+        resizable(board);
 
         color(FL_WHITE); refresh();
     }
@@ -156,8 +164,9 @@ void Board::draw() {
     auto pawn = [&](Player& p, Fl_Color color) {
         auto pos = p.get_position(); int cx = x() + (pos.second - 1) * cell + cell / 2;
         int cy = y() + (pos.first - 1) * cell + cell / 2;
-        fl_color(color); fl_pie(cx - 16, cy - 16, 32, 32, 0, 360);
-        fl_color(FL_WHITE); fl_arc(cx - 16, cy - 16, 32, 32, 0, 360);
+        int d = cell / 2; if (d < 4) d = 4;
+        fl_color(color); fl_pie(cx - d / 2, cy - d / 2, d, d, 0, 360);
+        fl_color(FL_WHITE); fl_arc(cx - d / 2, cy - d / 2, d, d, 0, 360);
     };
     
     pawn(app->game->Player1, fl_rgb_color(48, 105, 190));
