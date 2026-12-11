@@ -1,47 +1,16 @@
 #include "algorithm.h"
+#include <cmath>
 #include <queue>
 
 // !!! bot always plays as a second player
 
 // finds and counts min way, returns length and first coordinates to go to
 // returns {-1, {-1, -1}} if there's no way and current position, if the player is already on the finish
-// ox, oy — позиция соперника (считается неподвижной на время поиска)
-// start_row — ряд, с которого стартует BFS (1 для первого игрока, field_size для второго)
 
 static std::pair<int, std::pair<int, int>> find_way_impl(
     Grid& grid, int x, int y, int ox, int oy, int start_row)
 {
     if (x == start_row) return {0, {x, y}};
-
-    auto inside = [](int a, int b) {
-        return a >= 1 && a <= field_size && b >= 1 && b <= field_size;
-    };
-    auto can_step = [&](int ax, int ay, int bx, int by) {
-        if (!inside(ax, ay) || !inside(bx, by)) return false;
-        if (bx == ax - 1 && by == ay) return grid.go_up(ax, ay);
-        if (bx == ax + 1 && by == ay) return grid.go_down(ax, ay);
-        if (bx == ax && by == ay - 1) return grid.go_left(ax, ay);
-        if (bx == ax && by == ay + 1) return grid.go_right(ax, ay);
-        return false;
-    };
-    auto can_reach = [&](int ax, int ay, int bx, int by) {
-        if (!inside(ax, ay) || !inside(bx, by)) return false;
-        if (std::abs(ax - bx) + std::abs(ay - by) == 1)
-            return can_step(ax, ay, bx, by);
-        if (std::abs(ax - ox) + std::abs(ay - oy) != 1) return false;
-        if (!can_step(ax, ay, ox, oy)) return false;
-        int dx = ox - ax, dy = oy - ay;
-        int sx = ox + dx, sy = oy + dy;
-        bool straight_ok = inside(sx, sy) && can_step(ox, oy, sx, sy);
-        if (bx == sx && by == sy) return straight_ok;
-        bool side = (dx != 0 && bx == ox && std::abs(by - oy) == 1) ||
-                    (dy != 0 && by == oy && std::abs(bx - ox) == 1);
-        if (side) {
-            if (straight_ok) return false;
-            return can_step(ox, oy, bx, by);
-        }
-        return false;
-    };
 
     std::vector<std::vector<bool>> visited(field_size + 2, std::vector<bool>(field_size + 2, false));
     std::queue<std::pair<int, int>> que;
@@ -72,8 +41,8 @@ static std::pair<int, std::pair<int, int>> find_way_impl(
 
         bool found = false;
         auto try_push = [&](int nx, int ny) {
-            if (found || !inside(nx, ny) || visited[nx][ny]) return;
-            if (!can_reach(nx, ny, cur.first, cur.second)) return;
+            if (found || !Grid::inside(nx, ny) || visited[nx][ny]) return;
+            if (!grid.can_reach(nx, ny, cur.first, cur.second, ox, oy)) return;
             visited[nx][ny] = true;
             if (nx == x && ny == y) {
                 ++count; got_it = true; last_vis = {cur.first, cur.second}; found = true;
@@ -187,7 +156,7 @@ void Game::choose_a_move(Player& player1, Player& player2, Grid& grid) {
     if (min_way_1.first == -1 || min_way_2.first == -1) {
         throw (Error(no_way_error));
     }
-    if (player2.get_fences_num() > 0) {
+    if (min_way_2.first > 1 && player2.get_fences_num() > 0) {
         std::pair<bool, std::pair<int, int>> chosen_fence =
             find_best_fence(player2, player1, grid, min_way_1.first, min_way_2.first);
         if (chosen_fence.second.first != -1 && chosen_fence.second.second != -1) {

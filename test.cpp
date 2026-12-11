@@ -385,6 +385,20 @@ void test_choose_a_move_runs() {
           "choose_a_move: Player2 either moved or placed a fence");
 }
 
+void test_choose_a_move_takes_immediate_win() {
+    Game g;
+    g.Player1 = Player(2, 1);
+    g.Player2 = Player(field_size - 1, 1);
+    const int fences_before = g.Player2.get_fences_num();
+
+    g.choose_a_move(g.Player1, g.Player2, g.field);
+
+    check(g.Player2.get_position() == std::make_pair(field_size, 1),
+          "choose_a_move: bot takes the winning step");
+    check(g.Player2.get_fences_num() == fences_before,
+          "choose_a_move: winning step does not spend a fence");
+}
+
 void test_find_best_way() {
     Grid g;
     Game game;
@@ -424,6 +438,7 @@ int main() {
         test_choose_a_move_winner_p2();
         test_choose_a_move_no_way();
         test_choose_a_move_runs();
+        test_choose_a_move_takes_immediate_win();
         test_find_best_way();
     } catch (const Error& e) {
         std::cerr << "\nUNCAUGHT ERROR: " << e.what() << "\n";

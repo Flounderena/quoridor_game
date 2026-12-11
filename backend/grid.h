@@ -41,11 +41,15 @@ public:
     bool go_right(int x, int y) const;
     const Cell& get_cell(int x, int y) const;
 
+    static bool inside(int x, int y);
+    bool can_step(int ax, int ay, int bx, int by) const;
+    bool can_reach(int ax, int ay, int bx, int by, int ox, int oy) const;
+
 private:
     std::vector<std::vector<Cell>> grid{ field_size + 2, std::vector<Cell>{field_size + 2} };
     void put_vertical_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y);
     void put_horizontal_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y);
-    bool put_border_cell(int left_up_x, int left_up_y, int right_down_x, int right_down_y, bool horizontal);
+    void validate_fence_border(int left_up_x, int left_up_y, int right_down_x, int right_down_y, bool horizontal) const;
     void del_vertical_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y);
     void del_horizontal_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y);
     bool del_border_cell(int left_up_x, int left_up_y, int right_down_x, int right_down_y, bool horizontal);

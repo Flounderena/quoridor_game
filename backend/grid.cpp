@@ -1,5 +1,6 @@
 #include "grid.h"
 #include <algorithm>
+#include <cmath>
 
 // asks if player can go to this direction
 bool Grid::go_up(int x, int y) const{
@@ -21,6 +22,39 @@ const Cell& Grid::get_cell(int x, int y) const{
     return this->grid[x][y];
 }
 
+bool Grid::inside(int a, int b) {
+    return a >= 1 && a <= field_size && b >= 1 && b <= field_size;
+}
+
+bool Grid::can_step(int ax, int ay, int bx, int by) const {
+    if (!inside(ax, ay) || !inside(bx, by)) return false;
+    if (bx == ax - 1 && by == ay) return go_up(ax, ay);
+    if (bx == ax + 1 && by == ay) return go_down(ax, ay);
+    if (bx == ax && by == ay - 1) return go_left(ax, ay);
+    if (bx == ax && by == ay + 1) return go_right(ax, ay);
+    return false;
+}
+
+bool Grid::can_reach(int ax, int ay, int bx, int by, int ox, int oy) const {
+    if (!inside(ax, ay) || !inside(bx, by)) return false;
+    if (bx == ox && by == oy) return false;
+    if (std::abs(ax - bx) + std::abs(ay - by) == 1)
+        return can_step(ax, ay, bx, by);
+    if (std::abs(ax - ox) + std::abs(ay - oy) != 1) return false;
+    if (!can_step(ax, ay, ox, oy)) return false;
+    int dx = ox - ax, dy = oy - ay;
+    int sx = ox + dx, sy = oy + dy;
+    bool straight_ok = can_step(ox, oy, sx, sy);
+    if (bx == sx && by == sy) return straight_ok;
+    bool side = (dx != 0 && bx == ox && std::abs(by - oy) == 1) ||
+                (dy != 0 && by == oy && std::abs(bx - ox) == 1);
+    if (side) {
+        if (straight_ok) return false;
+        return can_step(ox, oy, bx, by);
+    }
+    return false;
+}
+
 // create a fence
 
 void Grid::put_vertical_fence (int left_up_x, int left_up_y, int right_down_x, int right_down_y){
@@ -37,7 +71,7 @@ void Grid::put_horizontal_fence (int left_up_x, int left_up_y, int right_down_x,
     this->grid[right_down_x][right_down_y].block_up();
 }
 
-bool Grid::put_border_cell(int left_up_x, int left_up_y, int right_down_x, int right_down_y, bool horizontal) {
+void Grid::validate_fence_border(int left_up_x, int left_up_y, int right_down_x, int right_down_y, bool horizontal) const {
     if ((left_up_x == 0 || left_up_x == field_size) && (right_down_y == 1 || right_down_y == field_size + 1)) {
         throw Error(fence_error);
     }
@@ -57,7 +91,6 @@ bool Grid::put_border_cell(int left_up_x, int left_up_y, int right_down_x, int r
             throw (Error(fence_error));
         }
     }
-    return false;
 }
 
 void Grid::block_cells(int x, int y, int a, int b, bool horizontal) {
@@ -76,8 +109,8 @@ void Grid::block_cells(int x, int y, int a, int b, bool horizontal) {
     if (right_down_x - left_up_x + right_down_y - left_up_y != 2) {
         throw (Error(diagonal_fence_error));
     }
-    bool border = put_border_cell(left_up_x, left_up_y, right_down_x, right_down_y, horizontal);
-    if (!border && horizontal) {
+    validate_fence_border(left_up_x, left_up_y, right_down_x, right_down_y, horizontal);
+    if (horizontal) {
         if (!this->go_right(left_up_x, left_up_y) && !this->go_right(right_down_x, left_up_y)) {
             throw (Error(fence_error));
         }
@@ -86,7 +119,7 @@ void Grid::block_cells(int x, int y, int a, int b, bool horizontal) {
         }
         this->put_horizontal_fence (left_up_x, left_up_y, right_down_x, right_down_y);
     }
-    else if (!border) {
+    else {
         if (!this->go_down(left_up_x, left_up_y) && !this->go_down(left_up_x, right_down_y)) {
             throw (Error(fence_error));
         }
