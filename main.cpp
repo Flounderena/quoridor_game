@@ -32,6 +32,8 @@ class App : public Fl_Window {
     bool first_turn = true, vs_computer = true, finished = false;
     int wall_mode = 0;
     std::string message = "Выберите действие и нажмите на поле";
+    Fl_Box *title_box{}, *mode_label{};
+    Fl_Button *move_btn{}, *horiz_btn{}, *vert_btn{}, *restart_btn{};
 
     bool check_winner() {
         if (game->Player1.get_position().first == 1) {
@@ -90,14 +92,50 @@ class App : public Fl_Window {
         message = "Новая игра. Ходит игрок 1"; refresh();
     }
 
+        void layout() {
+        int W = w(), H = h();
+        int left = 24, top = 20, gap = 34, right = 24, bottom = 24;
+        int panel_min = 210;
+
+        int board_h = H - 82 - bottom;
+        int board_w_max = W - left - gap - panel_min - right;
+        int board_size = board_h < board_w_max ? board_h : board_w_max;
+        if (board_size < 160) board_size = 160;
+
+        int px = left + board_size + gap;
+        int panel_w = W - px - right;
+        if (panel_w < panel_min) panel_w = panel_min;
+
+        int btn_h = 50, btn_gap = 12, by = 330;
+
+        title_box->resize(left, top, board_size, 38);
+        board->resize(left, 82, board_size, board_size);
+
+        mode_label->resize(px, 80, panel_w, 26);
+        mode_choice->resize(px, 108, panel_w, 30);
+        turn_box->resize(px, 160, panel_w, 32);
+        fences_box->resize(px, 196, panel_w, 30);
+        message_box->resize(px, 236, panel_w, 76);
+
+        move_btn->resize(px, by, panel_w, btn_h);    by += btn_h + btn_gap;
+        horiz_btn->resize(px, by, panel_w, btn_h);   by += btn_h + btn_gap;
+        vert_btn->resize(px, by, panel_w, btn_h);    by += btn_h + btn_gap;
+        restart_btn->resize(px, by, panel_w, btn_h);
+    }
+
 public:
     App() : Fl_Window(830, 660, "Коридор") {
         begin();
         board = new Board(24, 82, 522, 522, this);
+
+        title_box = new Fl_Box(24, 20, 522, 38, "КОРИДОР");
+        mode_label = new Fl_Box(580, 80, 210, 26, "Режим игры:");
         
-        new Fl_Box(24, 20, 522, 38, "КОРИДОР");
-        new Fl_Box(580, 80, 210, 26, "Режим игры:");
-        
+        move_btn = new Fl_Button(580, 330, 210, 36, "Перемещение");
+        horiz_btn = new Fl_Button(580, 374, 210, 36, "Поставить стену —");
+        vert_btn = new Fl_Button(580, 418, 210, 36, "Поставить стену |");
+        restart_btn = new Fl_Button(580, 476, 210, 36, "Новая игра");
+
         mode_choice = new Fl_Choice(580, 108, 210, 30);
         mode_choice->add("Против компьютера"); 
         mode_choice->add("Два игрока");
@@ -108,34 +146,36 @@ public:
         message_box = new Fl_Box(580, 236, 210, 76, message.c_str());
         message_box->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
         
-        auto* move = new Fl_Button(580, 330, 210, 36, "Перемещение");
-        auto* horizontal = new Fl_Button(580, 374, 210, 36, "Поставить стену —");
-        auto* vertical = new Fl_Button(580, 418, 210, 36, "Поставить стену |");
-        auto* restart = new Fl_Button(580, 476, 210, 36, "Новая игра");
-        
-        move->callback([](Fl_Widget*, void* p) { 
+        move_btn->callback([](Fl_Widget*, void* p) { 
             auto* a = (App*)p; a->wall_mode = 0;
             a->message = "Выбрано перемещение";
             a->refresh();
         }, this);
-        horizontal->callback([](Fl_Widget*, void* p) { 
+        horiz_btn->callback([](Fl_Widget*, void* p) { 
             auto* a = (App*)p; a->wall_mode = 1;
             a->message = "Кликни по верхней левой клетке места для стены"; 
             a->refresh();
         }, this);
-        vertical->callback([](Fl_Widget*, void* p) { 
+        vert_btn->callback([](Fl_Widget*, void* p) { 
             auto* a = (App*)p; a->wall_mode = 2; 
             a->message = "Кликни по верхней левой клетке места для стены"; 
             a->refresh();
         }, this);
-        restart->callback([](Fl_Widget*, void* p) { 
+        restart_btn->callback([](Fl_Widget*, void* p) { 
             ((App*)p)->new_game();
         }, this);
         end();
-        
+
+        size_range(600, 600);
         resizable(board);
 
+        layout();
         color(FL_WHITE); refresh();
+    }
+
+    void resize(int X, int Y, int W, int H) override {
+        Fl_Window::resize(X, Y, W, H);
+        layout();
     }
 
     friend class Board;
